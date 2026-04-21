@@ -1,14 +1,17 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { useTheme } from '../../hooks/useTheme';
 
-function TabIcon({ focused, color, children }: { focused: boolean; color: string; children: string }) {
-  return (
-    <View style={[styles.iconWrap, focused && { backgroundColor: color + '20' }]}>
-      <View style={[styles.dot, { backgroundColor: focused ? color : 'transparent' }]} />
-    </View>
-  );
-}
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+const TABS: { name: string; title: string; icon: IconName; activeIcon: IconName }[] = [
+  { name: 'index',      title: 'Trips',      icon: 'airplane-outline',   activeIcon: 'airplane'   },
+  { name: 'insights',   title: 'Insights',   icon: 'bar-chart-outline',  activeIcon: 'bar-chart'  },
+  { name: 'categories', title: 'Categories', icon: 'grid-outline',       activeIcon: 'grid'       },
+  { name: 'targets',    title: 'Targets',    icon: 'trophy-outline',     activeIcon: 'trophy'     },
+  { name: 'profile',    title: 'Profile',    icon: 'person-outline',     activeIcon: 'person'     },
+];
 
 export default function TabsLayout() {
   const { colors } = useTheme();
@@ -27,62 +30,21 @@ export default function TabsLayout() {
           paddingBottom: Platform.OS === 'ios' ? 28 : 10,
           paddingTop: 8,
         },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-        },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Trips',
-          tabBarIcon: ({ color }) => <TabIcon focused={false} color={color}>{''}</TabIcon>,
-        }}
-      />
-      <Tabs.Screen
-        name="insights"
-        options={{
-          title: 'Insights',
-          tabBarIcon: ({ color }) => <TabIcon focused={false} color={color}>{''}</TabIcon>,
-        }}
-      />
-      <Tabs.Screen
-        name="categories"
-        options={{
-          title: 'Categories',
-          tabBarIcon: ({ color }) => <TabIcon focused={false} color={color}>{''}</TabIcon>,
-        }}
-      />
-      <Tabs.Screen
-        name="targets"
-        options={{
-          title: 'Targets',
-          tabBarIcon: ({ color }) => <TabIcon focused={false} color={color}>{''}</TabIcon>,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color }) => <TabIcon focused={false} color={color}>{''}</TabIcon>,
-        }}
-      />
+      {TABS.map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: tab.title,
+            tabBarIcon: ({ color, focused }) => (
+              <Ionicons name={focused ? tab.activeIcon : tab.icon} size={22} color={color} />
+            ),
+          }}
+        />
+      ))}
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  iconWrap: {
-    width: 36,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dot: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-  },
-});
