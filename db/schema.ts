@@ -31,10 +31,11 @@ export const trips = sqliteTable('trips', {
 export const activities = sqliteTable('activities', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   tripId: integer('trip_id').notNull().references(() => trips.id, { onDelete: 'cascade' }),
+  categoryId: integer('category_id').references(() => categories.id, { onDelete: 'set null' }),
   title: text('title').notNull(),
-  location: text('location'),
   date: integer('date', { mode: 'timestamp' }).notNull(),
-  cost: real('cost'),
+  duration: real('duration'),
+  count: integer('count').notNull().default(1),
   notes: text('notes'),
   completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
 });
@@ -42,11 +43,11 @@ export const activities = sqliteTable('activities', {
 export const targets = sqliteTable('targets', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  categoryId: integer('category_id').references(() => categories.id, { onDelete: 'set null' }),
   title: text('title').notNull(),
+  type: text('type').notNull().default('monthly'),
+  metric: text('metric').notNull().default('count'),
   targetValue: real('target_value').notNull(),
-  currentValue: real('current_value').notNull().default(0),
-  unit: text('unit').notNull().default('trips'),
-  deadline: integer('deadline', { mode: 'timestamp' }),
   completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
 });
